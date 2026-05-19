@@ -1,0 +1,50 @@
+{
+  "name": "ai-code-review-bot",
+  "version": "0.1.0",
+  "description": "AI-powered GitHub Pull Request reviewer using Claude — context-aware, convention-driven, inline comments.",
+  "type": "module",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsx watch src/index.ts",
+    "start": "node dist/index.js",
+    "review": "tsx scripts/review-cli.ts",
+    "db:setup": "tsx scripts/setup-db.ts",
+    "lint": "tsc --noEmit"
+  },
+  "keywords": [
+    "github-app",
+    "code-review",
+    "ai",
+    "claude",
+    "anthropic",
+    "pull-request",
+    "developer-tools"
+  ],
+  "author": "vugarfamiloglu",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.32.0",
+    "@octokit/auth-app": "^7.1.1",
+    "@octokit/rest": "^21.0.2",
+    "@octokit/webhooks": "^13.4.0",
+    "better-sqlite3": "^11.3.0",
+    "dotenv": "^16.4.5",
+    "fastify": "^5.0.0",
+    "micromatch": "^4.0.8",
+    "parse-diff": "^0.11.1",
+    "pino": "^9.4.0",
+    "pino-pretty": "^11.2.2",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^7.6.11",
+    "@types/micromatch": "^4.0.9",
+    "@types/node": "^22.7.4",
+    "tsx": "^4.19.1",
+    "typescript": "^5.6.2"
+  }
+}

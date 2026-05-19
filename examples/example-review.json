@@ -1,0 +1,37 @@
+{
+  "summary": "This PR adds a password reset flow with email-based token verification. It introduces a new endpoint POST /auth/reset and a corresponding service class.",
+  "decision": "request_changes",
+  "concerns": [
+    {
+      "file": "src/auth/reset.ts",
+      "line": 42,
+      "side": "RIGHT",
+      "severity": "high",
+      "category": "security",
+      "message": "The token is compared using strict equality (`token === stored`). This is timing-attack vulnerable on string comparison. Use `crypto.timingSafeEqual` with equal-length buffers, and reject early if lengths differ via a constant-time check.",
+      "suggestion": "import { timingSafeEqual } from 'node:crypto';\n\nconst a = Buffer.from(token);\nconst b = Buffer.from(stored);\nif (a.length !== b.length || !timingSafeEqual(a, b)) {\n  throw new Error('Invalid token');\n}"
+    },
+    {
+      "file": "src/auth/reset.ts",
+      "line": 67,
+      "side": "RIGHT",
+      "severity": "medium",
+      "category": "bug",
+      "message": "Token expiry is checked against `new Date()` but the stored value is a unix timestamp in seconds. Comparing a Date to a number will always coerce to milliseconds vs seconds and produce wrong results past 1970-01-01.",
+      "suggestion": "if (storedExpiry * 1000 < Date.now()) throw new Error('Token expired');"
+    },
+    {
+      "file": "src/auth/email.ts",
+      "line": 23,
+      "side": "RIGHT",
+      "severity": "low",
+      "category": "performance",
+      "message": "The SMTP transport is created inside the function — it will reconnect on every reset request. Hoist the transporter to module scope and reuse it.",
+      "suggestion": null
+    }
+  ],
+  "highlights": [
+    "Good use of a dedicated `ResetTokenStore` class — clear separation of persistence from business logic.",
+    "Test coverage on the happy path is comprehensive."
+  ]
+}
